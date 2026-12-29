@@ -14,6 +14,52 @@ const el = (tag, cls, html)=>{
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const waitMs=(ms)=>new Promise(r=>setTimeout(r,ms));
+const hexRgb=(hex)=>{
+  if(!hex) return '240,207,142';
+  let h=String(hex).trim().replace('#','');
+  if(h.length===3) h=h.split('').map(c=>c+c).join('');
+  const n=parseInt(h,16);
+  if(isNaN(n)) return '240,207,142';
+  return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255);
+};
+const GOLD_RGB='240,207,142';
+
+/* ---------------- نغمات واجهة خفيفة (Web Audio — بلا ملفات إضافية) ---------------- */
+const Cues={
+  ctx:null,
+  ensure(){
+    if(this.ctx) return this.ctx;
+    try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC) this.ctx=new AC(); }catch(e){}
+    return this.ctx;
+  },
+  play(kind){
+    const s=(typeof Store!=='undefined'&&Store.meta&&Store.meta.settings)||DEFAULT_SETTINGS;
+    if(!s || !s.sfx) return;
+    const ctx=this.ensure(); if(!ctx) return;
+    if(ctx.state==='suspended'){ try{ ctx.resume().catch(()=>{}); }catch(e){} }
+    const vol=(s.sfxVol==null?0.8:s.sfxVol)*0.5;
+    if(vol<=0.001) return;
+    const t=ctx.currentTime;
+    const note=(f,at,dur,type,g,to)=>{
+      try{
+        const o=ctx.createOscillator(), gn=ctx.createGain();
+        o.type=type||'sine'; o.frequency.setValueAtTime(f,at);
+        if(to) o.frequency.exponentialRampToValueAtTime(to, at+dur);
+        gn.gain.setValueAtTime(0.0001,at);
+        gn.gain.exponentialRampToValueAtTime(Math.max(0.0002,g*vol), at+0.012);
+        gn.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+        o.connect(gn); gn.connect(ctx.destination);
+        o.start(at); o.stop(at+dur+0.04);
+      }catch(e){}
+    };
+    if(kind==='tap'){ note(720,t,0.07,'triangle',0.16,880); }
+    else if(kind==='hover'){ note(1180,t,0.045,'sine',0.07); }
+    else if(kind==='confirm'){ note(587.3,t,0.16,'triangle',0.2,880); note(880,t+0.085,0.22,'triangle',0.2,1174.7); note(1318.5,t+0.17,0.28,'sine',0.09); }
+    else if(kind==='open'){ note(440,t,0.12,'triangle',0.13,660); note(660,t+0.06,0.16,'sine',0.09,880); }
+    else if(kind==='close'){ note(660,t,0.12,'triangle',0.12,440); }
+    else if(kind==='auto'){ note(990,t,0.09,'sine',0.1,1240); }
+  }
+};
 
 /* ---------------- مخبأ الأصول (تحميل عند الحاجة فقط) ---------------- */
 const Assets = {
@@ -61,6 +107,7 @@ const Sound = {
     this.tension.volume = s.music? s.musicVol*(this._t||0) : 0;
     this.ambient.volume = s.sfx? 0.35*s.sfxVol : 0;
     this.pool.forEach(a=>a.volume = s.sfx? s.sfxVol : 0);
+    if(typeof syncUIState==='function'){ try{ syncUIState(); }catch(e){} }
   },
   playMusic(name, tension){
     this._t = tension||0;
@@ -219,7 +266,9 @@ function renderSay(instr){
   nameEl.style.color = '';
   const dlg=$('#dlg');
   dlg.classList.remove('narr');
-  dlg.style.setProperty('--accent', ch&&ch.color? ch.color : 'var(--gold)');
+  const ac=ch&&ch.color? ch.color : '#f0cf8e';
+  dlg.style.setProperty('--accent', ac);
+  dlg.style.setProperty('--accent-rgb', hexRgb(ac));
   txt.classList.remove('narration');
   dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
   const expr=instr.expr||'neutral';
@@ -235,6 +284,8 @@ function renderSay(instr){
 function renderNarr(instr){
   const dlg=$('#dlg');
   $('#dlg-name').textContent='';
+  dlg.style.setProperty('--accent', 'var(--gold)');
+  dlg.style.setProperty('--accent-rgb', GOLD_RGB);
   dlg.classList.add('narr');
   $('#dlg-text').classList.add('narration');
   dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
@@ -275,13 +326,20 @@ function skipType(){ if(UI.typing){ finishType(); return true; } return false; }
 /* ---------------- الخيارات ---------------- */
 function renderChoice(instr){
   const box=$('#choices'); box.innerHTML=''; box.dataset.locked=''; box.classList.remove('hidden');
+  const rule=el('div','choices-rule'); rule.innerHTML='<i></i><b></b><i></i>'; box.appendChild(rule);
   instr.options.forEach((o,i)=>{
     const b=el('button','choice-btn'+(o.hidden?' hidden-choice':''));
-    b.innerHTML = o.text + (o.tag?'<span class="clue-tag">'+o.tag+'</span>':'');
+    b.style.setProperty('--i', i);
+    b.innerHTML='<i class="choice-pip" aria-hidden="true"></i><span class="choice-text">'+o.text
+      +(o.tag?'<span class="clue-tag">'+o.tag+'</span>':'')+'</span><i class="choice-pip" aria-hidden="true"></i>';
+    b.addEventListener('pointerenter',(e)=>{ if(e.pointerType==='mouse' && !box.dataset.locked) Cues.play('hover'); });
+    b.addEventListener('pointerdown',()=>{ if(!box.dataset.locked){ Cues.play('tap'); b.classList.add('pressed'); } });
+    b.addEventListener('pointerup',()=>b.classList.remove('pressed'));
+    b.addEventListener('pointercancel',()=>b.classList.remove('pressed'));
     b.onclick=(e)=>{ e.stopPropagation();
       if(box.dataset.locked) return;
-      box.dataset.locked='1'; Sound.sfx('click'); b.classList.add('choosing');
-      setTimeout(()=>{ if(box.dataset.locked!=='1') return; box.dataset.locked=''; box.classList.add('hidden'); UI.runner.choose(i); }, 170);
+      box.dataset.locked='1'; Cues.play('confirm'); b.classList.add('choosing');
+      setTimeout(()=>{ if(box.dataset.locked!=='1') return; box.dataset.locked=''; box.classList.add('hidden'); UI.runner.choose(i); }, 240);
     };
     box.appendChild(b);
   });
@@ -291,12 +349,15 @@ function renderChoice(instr){
 function onInstr(instr){
   const r=UI.runner;
   switch(instr.k){
-    case 'sceneStart':
-      $('#scene-title').textContent=instr.title||'';
+    case 'sceneStart': {
+      const d=$('#dlg'); d.style.setProperty('--accent','var(--gold)'); d.style.setProperty('--accent-rgb',GOLD_RGB);
+      d.classList.remove('enter'); void d.offsetWidth; d.classList.add('enter');
+      const stEl=$('#scene-title'); stEl.textContent=instr.title||'';
+      stEl.classList.remove('flash'); void stEl.offsetWidth; stEl.classList.add('flash');
       renderStage({bg:instr.bg,filter:instr.filter,sprites:{}});
       Sound.playMusic(instr.music, 0);
       if(instr.ambient) Sound.playAmbient(instr.ambient);
-      break;
+      break; }
     case 'rebuildStage':
       renderStage(instr.stage);
       Sound.playMusic(instr.stage.music, instr.stage.tension||0);
@@ -410,6 +471,7 @@ function refreshMenu(){
   document.body.classList.toggle('secret-unlocked', !!meta.secrets.sun);
 }
 function startGame(fresh){
+  stopSkip(); hide('#choices'); document.body.classList.remove('ui-hidden');
   if(fresh){ UI.runner.s=freshState(); }
   hide('#screen-menu'); hide('#screen-ending'); show('#screen-game');
   Sound.stopMusic();
@@ -446,7 +508,7 @@ function loadFromData(data){
 /* ---------------- التخطي والرجوع ---------------- */
 function startSkip(){
   if(UI.skipping) return;
-  UI.skipping=true; $('#btn-skip').classList.add('active');
+  UI.skipping=true; $('#btn-skip').classList.add('active'); syncUIState();
   const step=()=>{
     if(!UI.skipping) return;
     if(UI.typing){ finishType(); }
@@ -460,7 +522,7 @@ function startSkip(){
 }
 function stopSkip(){
   UI.skipping=false; clearTimeout(UI.skipTimer);
-  $('#btn-skip').classList.remove('active');
+  $('#btn-skip').classList.remove('active'); syncUIState();
 }
 
 /* ---------------- النوافذ المنبثقة ---------------- */
@@ -469,9 +531,10 @@ function openOverlay(title, node){
   box.innerHTML='';
   if(title) box.appendChild(el('h3','ov-title',title));
   box.appendChild(node);
-  show('#overlay');
+  show('#overlay'); $('#overlay-box').scrollTop=0;
+  Cues.play('open');
 }
-function closeOverlay(){ hide('#overlay'); $('#overlay-content').innerHTML=''; }
+function closeOverlay(){ if($('#overlay').classList.contains('hidden')) return; hide('#overlay'); $('#overlay-content').innerHTML=''; Cues.play('close'); }
 
 function openLog(){
   const box=el('div','log-box');
@@ -552,7 +615,7 @@ function openSettings(){
     const i=document.createElement('input'); i.type='range'; i.min=min; i.max=max; i.step=step; i.value=s[key];
     const v=el('span','val',fmt(s[key]));
     i.oninput=()=>{ s[key]=parseFloat(i.value); v.textContent=fmt(s[key]); apply(); };
-    const w=el('div','ov-row'); w.style.gap='.5rem'; w.appendChild(i); w.appendChild(v);
+    const w=el('div','ov-inline'); w.appendChild(i); w.appendChild(v);
     return w;
   };
   addRow('الموسيقى', toggle('music'));
@@ -574,12 +637,10 @@ function openSettings(){
     Store.meta.settings=s; Store.saveMeta();
     Sound.applySettings();
     document.body.classList.toggle('no-motion', !s.motion);
-    $('#dlg-text').style.fontSize=(1.06*s.fontSize)+'rem';
+    $('#dlg-text').style.fontSize=(1.125*s.fontSize)+'rem';
+    syncUIState();
   };
   apply();
-  box.querySelectorAll('input[type=range]').forEach(i=>{
-    i.style.width='150px';
-  });
   openOverlay('الإعدادات', box);
   let taps=0;
   $('#set-moon').onclick=()=>{
@@ -682,6 +743,31 @@ function setupPause(){
   }
 }
 
+/* ---------------- الحالة الظاهرة للأزرار (كتم/تلقائي) ---------------- */
+function syncUIState(){
+  const s=(typeof Store!=='undefined'&&Store.meta&&Store.meta.settings)||DEFAULT_SETTINGS;
+  const auto=$('#btn-auto'); if(auto) auto.setAttribute('aria-pressed', s.auto?'true':'false');
+  const skip=$('#btn-skip'); if(skip) skip.setAttribute('aria-pressed', UI.skipping?'true':'false');
+  const muted=!s.sfx;
+  ['#btn-sound','#btn-sound-menu'].forEach(sel=>{
+    const b=$(sel); if(!b) return;
+    b.classList.toggle('is-muted', muted);
+    b.setAttribute('aria-pressed', muted?'true':'false');
+  });
+}
+
+/* ---------------- الوضع التلقائي ---------------- */
+function setupAuto(){
+  setInterval(()=>{
+    const s=Store.meta.settings; if(!s || !s.auto) return;
+    if(UI.typing || UI.skipping) return;
+    if($('#screen-game').classList.contains('hidden')) return;
+    if(!$('#overlay').classList.contains('hidden')) return;
+    if(document.body.classList.contains('ui-hidden')) return;
+    if(UI.runner && UI.runner.waiting==='advance'){ UI.runner.advance(); Cues.play('tap'); }
+  }, 2600);
+}
+
 /* ---------------- ربط الأزرار ---------------- */
 function bind(){
   $('#btn-new').onclick=()=>{ Sound.sfx('click'); startGame(true); };
@@ -694,7 +780,18 @@ function bind(){
   $('#btn-log').onclick=()=>{ Sound.sfx('click'); openLog(); };
   $('#btn-save').onclick=()=>{ Sound.sfx('click'); openSave(false); };
   $('#btn-skip').onclick=()=>{ Sound.sfx('click'); if(UI.skipping) stopSkip(); else startSkip(); };
-  $('#btn-back').onclick=()=>{ Sound.sfx('click'); stopSkip(); UI.runner.rewind(); };
+  $('#btn-load').onclick=()=>{ Sound.sfx('click'); openSave(true); };
+  $('#btn-settings-game').onclick=()=>{ Sound.sfx('click'); openSettings(); };
+  $('#btn-hide').onclick=(e)=>{ e.stopPropagation(); document.body.classList.add('ui-hidden'); Cues.play('tap'); };
+  $('#btn-auto').onclick=()=>{
+    const st=Store.meta.settings; st.auto=!st.auto; Store.saveMeta(); Cues.play(st.auto?'auto':'tap');
+    if(st.auto) stopSkip();
+    syncUIState();
+  };
+  const toggleMute=(e)=>{ if(e) e.stopPropagation(); const st=Store.meta.settings;
+    st.sfx=!st.sfx; Store.saveMeta(); Sound.applySettings(); if(st.sfx) Cues.play('tap'); };
+  $('#btn-sound').onclick=toggleMute;
+  $('#btn-sound-menu').onclick=toggleMute;
   $('#overlay-close').onclick=closeOverlay;
   $('#overlay').addEventListener('pointerdown',(e)=>{ if(e.target.id==='overlay') closeOverlay(); });
   $('#btn-ending-menu').onclick=()=>{ Sound.sfx('click'); showMenu(); };
@@ -706,6 +803,7 @@ function bind(){
     if(e.target.closest('#topbar')) return;
     if(e.target.closest('button')||e.target.closest('.choice-btn')) return;
     if(e.target.closest('#choices')) return;
+    if(document.body.classList.contains('ui-hidden')){ document.body.classList.remove('ui-hidden'); return; }
     if(UI.skipping){ stopSkip(); return; }
     if(UI.typing){ skipType(); return; }
     if(UI.runner.waiting==='advance'){ Sound.sfx('blip'); UI.runner.advance(); }
@@ -727,11 +825,13 @@ function boot(){
   setupSecrets();
   setupPause();
   document.body.classList.toggle('no-motion', !Store.meta.settings.motion);
-  $('#dlg-text').style.fontSize=(1.06*Store.meta.settings.fontSize)+'rem';
+  $('#dlg-text').style.fontSize=(1.125*Store.meta.settings.fontSize)+'rem';
+  syncUIState();
+  setupAuto();
   $('#menu-bg').style.backgroundImage='url("'+IMG.bg('menu')+'")';
   showMenu();
   // أول تفاعل: تفعيل الصوت
-  const kick=()=>{ const s=Store.meta.settings; if(s.music) Sound.playMusic('menu',0);
+  const kick=()=>{ const s=Store.meta.settings; Cues.ensure(); if(s.music) Sound.playMusic('menu',0);
     document.removeEventListener('pointerdown',kick); };
   document.addEventListener('pointerdown',kick);
   // حفظ تلقائي دوري
