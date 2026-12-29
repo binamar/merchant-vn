@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0a12">
+<meta name="theme-color" content="#1c1218">
 <meta name="description" content="التاجر — رواية بصرية تفاعلية في فصل واحد. تعمل على الهاتف دون اتصال.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='%233a2632' stroke='%23f0cf8e' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='sans-serif' font-weight='700' fill='%23f6dc9f'%3E%D8%AA%3C/text%3E%3C/svg%3E">
 <title>التاجر — رواية بصرية</title>
+<link rel="preload" href="fonts/reem-kufi-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/naskh-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,21 +21,67 @@
   <section id="screen-menu" class="screen">
     <div id="menu-bg" class="menu-bg"></div>
     <div class="menu-shade"></div>
+
+    <div class="menu-decor" aria-hidden="true">
+      <svg class="hex-cluster" viewBox="0 0 144 110" width="190" height="146">
+        <g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55">
+          <polygon points="36.0,15.6 27.0,31.2 9.0,31.2 0.0,15.6 9.0,0.0 27.0,0.0"/>
+          <polygon points="36.0,46.8 27.0,62.4 9.0,62.4 0.0,46.8 9.0,31.2 27.0,31.2"/>
+          <polygon points="63.0,31.2 54.0,46.8 36.0,46.8 27.0,31.2 36.0,15.6 54.0,15.6"/>
+          <polygon points="63.0,62.4 54.0,77.9 36.0,77.9 27.0,62.4 36.0,46.8 54.0,46.8"/>
+          <polygon points="90.0,15.6 81.0,31.2 63.0,31.2 54.0,15.6 63.0,0.0 81.0,0.0"/>
+          <polygon points="117.0,31.2 108.0,46.8 90.0,46.8 81.0,31.2 90.0,15.6 108.0,15.6"/>
+          <polygon points="117.0,62.4 108.0,77.9 90.0,77.9 81.0,62.4 90.0,46.8 108.0,46.8"/>
+          <polygon points="90.0,77.9 81.0,93.5 63.0,93.5 54.0,77.9 63.0,62.4 81.0,62.4"/>
+          <polygon points="36.0,77.9 27.0,93.5 9.0,93.5 0.0,77.9 9.0,62.4 27.0,62.4"/>
+        </g>
+        <g fill="currentColor" opacity=".3">
+          <polygon points="63.0,93.5 54.0,109.1 36.0,109.1 27.0,93.5 36.0,77.9 54.0,77.9"/>
+          <polygon points="117.0,93.5 108.0,109.1 90.0,109.1 81.0,93.5 90.0,77.9 108.0,77.9"/>
+        </g>
+        <polygon points="90.0,46.8 81.0,62.4 63.0,62.4 54.0,46.8 63.0,31.2 81.0,31.2" fill="currentColor" opacity=".8"/>
+      </svg>
+      <svg class="swoosh" viewBox="0 0 300 60" width="250" height="50" preserveAspectRatio="none">
+        <path d="M4 34 C 52 8, 96 54, 150 30 S 248 6, 296 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 7"/>
+      </svg>
+      <svg class="spark s1" viewBox="0 0 24 24" width="16" height="16"><path d="M12 1.5 15 9l7.5 3-7.5 3-3 7.5-3-7.5L1.5 12 9 9z" fill="currentColor"/></svg>
+      <svg class="spark s2" viewBox="0 0 24 24" width="10" height="10"><path d="M12 1.5 15 9l7.5 3-7.5 3-3 7.5-3-7.5L1.5 12 9 9z" fill="currentColor"/></svg>
+      <svg class="spark s3" viewBox="0 0 24 24" width="12" height="12"><path d="M12 1.5 15 9l7.5 3-7.5 3-3 7.5-3-7.5L1.5 12 9 9z" fill="currentColor"/></svg>
+    </div>
+
+    <div class="menu-top">
+      <span class="menu-kicker">رواية بصرية <i></i> فصل واحد</span>
+      <button class="hex-btn rose icon-only" id="btn-sound-menu" type="button" aria-label="كتم المؤثرات الصوتية" aria-pressed="false">
+        <svg class="ic ic-sound-on" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="ic ic-sound-off" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
     <div class="menu-inner">
       <div id="logo" class="logo" role="button" aria-label="الشعار">
-        <span class="logo-main">التاجر</span>
-        <span class="logo-orn" aria-hidden="true"><span>◆</span></span>
+        <div class="logo-stack">
+          <span class="logo-main">التاجر</span>
+          <svg class="logo-underline" viewBox="0 0 260 22" width="230" height="20" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M6 12 C 44 3, 78 18, 122 10 S 204 4, 254 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M30 19 C 70 13, 120 21, 168 15 S 220 12, 240 17" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+          </svg>
+          <svg class="logo-pip" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 1 22 12 12 23 2 12z" fill="currentColor"/></svg>
+        </div>
         <span class="logo-sub">رواية بصرية — فصل واحد</span>
       </div>
+
       <nav class="menu-nav">
-        <button class="btn big" id="btn-new">بداية جديدة</button>
-        <button class="btn big" id="btn-continue">متابعة</button>
-        <button class="btn" id="btn-gallery">المعرض</button>
-        <button class="btn" id="btn-settings">الإعدادات</button>
-        <button class="btn" id="btn-credits">عن العمل</button>
+        <button class="btn hero" id="btn-new" type="button"><span>بداية جديدة</span></button>
+        <button class="btn soft" id="btn-continue" type="button"><span class="pip pip-peach" aria-hidden="true"></span><span>متابعة</span></button>
+        <div class="btn-row">
+          <button class="btn soft" id="btn-gallery" type="button"><span class="pip pip-lilac" aria-hidden="true"></span><span>المعرض</span></button>
+          <button class="btn soft" id="btn-settings" type="button"><span class="pip pip-butter" aria-hidden="true"></span><span>الإعدادات</span></button>
+        </div>
+        <button class="btn soft" id="btn-credits" type="button"><span class="pip pip-sky" aria-hidden="true"></span><span>عن العمل</span></button>
       </nav>
+
       <div class="menu-foot">
-        <span id="menu-progress"></span>
+        <span id="menu-progress" class="pill-progress"></span>
         <span class="hint">تعمل دون اتصال • تُحفظ تلقائيًا على جهازك</span>
       </div>
     </div>
@@ -43,30 +92,71 @@
   <section id="screen-game" class="screen hidden">
     <div id="stage" class="stage">
       <div id="bg" class="bg"></div>
+      <div class="stage-decor" aria-hidden="true">
+        <svg class="hex-cluster stage-hex" viewBox="0 0 144 110" width="128" height="98">
+          <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8">
+            <polygon points="90.0,15.6 81.0,31.2 63.0,31.2 54.0,15.6 63.0,0.0 81.0,0.0"/>
+            <polygon points="117.0,31.2 108.0,46.8 90.0,46.8 81.0,31.2 90.0,15.6 108.0,15.6"/>
+            <polygon points="90.0,46.8 81.0,62.4 63.0,62.4 54.0,46.8 63.0,31.2 81.0,31.2"/>
+            <polygon points="117.0,62.4 108.0,77.9 90.0,77.9 81.0,62.4 90.0,46.8 108.0,46.8"/>
+            <polygon points="63.0,62.4 54.0,77.9 36.0,77.9 27.0,62.4 36.0,46.8 54.0,46.8"/>
+            <polygon points="90.0,77.9 81.0,93.5 63.0,93.5 54.0,77.9 63.0,62.4 81.0,62.4"/>
+          </g>
+          <polygon points="117.0,62.4 108.0,77.9 90.0,77.9 81.0,62.4 90.0,46.8 108.0,46.8" fill="currentColor" opacity=".3"/>
+        </svg>
+      </div>
       <div id="sprites" class="sprites"></div>
       <div id="fx" class="fx"></div>
       <div id="fx-top" class="fx-top"></div>
     </div>
 
+    <!-- الشريط العلوي بملمس ورقة ممزّقة -->
     <header id="topbar">
-      <button class="tbtn" id="btn-menu" aria-label="القائمة">☰</button>
+      <svg class="strip" viewBox="0 0 360 64" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0 H360 V44 L346 51 L333 43 L318 53 L304 46 L289 54 L276 45 L260 52 L244 44 L228 53 L214 47 L198 56 L184 46 L168 52 L152 43 L138 52 L122 46 L108 55 L92 45 L78 53 L64 46 L50 54 L36 44 L20 52 L8 45 L0 50 Z" fill="#2b1a23"/>
+        <path d="M0 50 L8 45 L20 52 L36 44 L50 54 L64 46 L78 53 L92 45 L108 55 L122 46 L138 52 L152 43 L168 52 L184 46 L198 56 L214 47 L228 53 L244 44 L260 52 L276 45 L289 54 L304 46 L318 53 L333 43 L346 51 L360 44" fill="none" stroke="rgba(240,207,142,.55)" stroke-width="1.1"/>
+      </svg>
+      <button class="hex-btn rose" id="btn-menu" type="button" aria-label="القائمة">
+        <span>القائمة</span>
+      </button>
       <div id="scene-title" class="scene-title"></div>
-      <div class="top-actions">
-        <button class="tbtn" id="btn-log" aria-label="السجل">السجل</button>
-        <button class="tbtn" id="btn-back" aria-label="رجوع">◀</button>
-        <button class="tbtn" id="btn-skip" aria-label="تخطي">تخطي ⏭</button>
-        <button class="tbtn" id="btn-save" aria-label="حفظ">حفظ</button>
-      </div>
+      <button class="hex-btn orange icon-only" id="btn-sound" type="button" aria-label="كتم المؤثرات الصوتية" aria-pressed="false">
+        <svg class="ic ic-sound-on" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="ic ic-sound-off" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="hex-btn orange gear" id="btn-settings-game" type="button" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.2 3.4c0 .5-.05 1-.14 1.48l2.02 1.55-1.9 3.3-2.38-.92c-.76.6-1.62 1.07-2.56 1.38L14.9 22h-3.8l-.34-2.45a7.6 7.6 0 0 1-2.56-1.4l-2.38.93-1.9-3.3 2.02-1.55a8 8 0 0 1 0-2.96L3.92 9.72l1.9-3.3 2.38.93c.76-.62 1.62-1.1 2.56-1.4L11.1 3.5h3.8l.34 2.45c.94.3 1.8.78 2.56 1.39l2.38-.93 1.9 3.3-2.02 1.55c.09.48.14.98.14 1.48z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
     </header>
 
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast" class="toast hidden" role="status"></div>
 
     <div id="dlg" class="dlg">
-      <div id="portrait" class="portrait"><img id="portrait-img" alt=""></div>
-      <div class="dlg-body">
-        <div id="dlg-name" class="dlg-name"></div>
-        <div id="dlg-text" class="dlg-text"></div>
-        <div id="next-mark" class="next-mark">▼</div>
+      <div class="dlg-frame">
+        <div class="dlg-panel">
+          <div id="portrait" class="portrait empty"><img id="portrait-img" alt=""></div>
+          <div class="name-row">
+            <div class="nameplate" id="nameplate">
+              <i class="diamond d-start" aria-hidden="true"></i>
+              <span class="dlg-name" id="dlg-name"></span>
+              <i class="diamond d-end" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div id="dlg-text" class="dlg-text"></div>
+          <div class="dlg-foot">
+            <div class="foot-bar">
+              <button class="foot-link" id="btn-auto" type="button" aria-pressed="false">تلقائي</button>
+              <button class="foot-link" id="btn-skip" type="button">تخطي</button>
+              <button class="foot-link" id="btn-hide" type="button">إخفاء</button>
+              <button class="foot-link" id="btn-log" type="button">السجل</button>
+              <button class="foot-link" id="btn-save" type="button">حفظ</button>
+              <button class="foot-link" id="btn-load" type="button">تحميل</button>
+            </div>
+            <div id="next-mark" class="next-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2 22 12 12 22 2 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.6 10.4 12 14l3.4-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -77,22 +167,37 @@
   <section id="screen-ending" class="screen hidden">
     <div id="ending-bg" class="menu-bg"></div>
     <div class="menu-shade"></div>
+    <div class="menu-decor" aria-hidden="true">
+      <svg class="hex-cluster" viewBox="0 0 144 110" width="176" height="134">
+        <g fill="none" stroke="currentColor" stroke-width="1.3" opacity=".45">
+          <polygon points="36.0,15.6 27.0,31.2 9.0,31.2 0.0,15.6 9.0,0.0 27.0,0.0"/>
+          <polygon points="63.0,31.2 54.0,46.8 36.0,46.8 27.0,31.2 36.0,15.6 54.0,15.6"/>
+          <polygon points="90.0,15.6 81.0,31.2 63.0,31.2 54.0,15.6 63.0,0.0 81.0,0.0"/>
+          <polygon points="117.0,31.2 108.0,46.8 90.0,46.8 81.0,31.2 90.0,15.6 108.0,15.6"/>
+          <polygon points="91.0,48.8 81.0,62.4 63.0,62.4 54.0,46.8 63.0,31.2 81.0,31.2"/>
+        </g>
+        <polygon points="90.0,46.8 81.0,62.4 63.0,62.4 54.0,46.8 63.0,31.2 81.0,31.2" fill="currentColor" opacity=".5"/>
+      </svg>
+    </div>
     <div class="ending-inner">
-      <div class="ending-label">النهاية</div>
+      <div class="ending-label"><i></i><span>النهاية</span><i></i></div>
       <h1 id="ending-title"></h1>
+      <svg class="ending-underline" viewBox="0 0 220 14" width="180" height="12" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8 C 40 2, 72 12, 110 7 S 180 3, 216 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       <p id="ending-text"></p>
       <div id="ending-stats" class="ending-stats"></div>
       <nav class="menu-nav">
-        <button class="btn big" id="btn-ending-menu">القائمة الرئيسية</button>
-        <button class="btn" id="btn-ending-replay">إعادة الفصل</button>
+        <button class="btn hero" id="btn-ending-menu" type="button"><span>القائمة الرئيسية</span></button>
+        <button class="btn soft" id="btn-ending-replay" type="button">إعادة الفصل</button>
       </nav>
     </div>
   </section>
 
-  <!-- ======= نافذة منبثقة عامة ======= -->
+  <!-- ======= نافذة منبثقة عامة (دفتر) ======= -->
   <div id="overlay" class="overlay hidden">
-    <div id="overlay-box" class="overlay-box">
-      <button id="overlay-close" class="overlay-close" aria-label="إغلاق">✕</button>
+    <div id="overlay-box" class="overlay-box" role="dialog" aria-modal="true">
+      <button id="overlay-close" class="overlay-close" type="button" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
       <div id="overlay-content"></div>
     </div>
   </div>
