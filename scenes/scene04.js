@@ -10,12 +10,12 @@ SCENES.scene04 = {
   next:'scene05',
   script:[
     {t:'fx', name:'fade-in'},
-    {t:'narr', text:'دخلوا الساحة وفي أيديهم مصباح واحد.'},
+    {t:'narr', text:'دخلوا الساحة وفي أيديهم مصباح واحد، وظلٌّ واحد يمشي أمامهم على الجدار.'},
     {t:'show', who:'rami', pose:'stand', at:'left', size:2, expr:'neutral'},
     {t:'show', who:'lina', pose:'stand', at:'right', size:2, expr:'neutral'},
     {t:'show', who:'sami', pose:'stand', at:'center', size:2, expr:'neutral'},
     {t:'wait', ms:1200},
-    {t:'narr', text:'تتوقف الصراصير. ثم الريح. ثم كل شيء.'},
+    {t:'narr', text:'تتوقف الصراصير. ثم الريح. ثم كل شيء. لا أحد يجرؤ على إكمال الخطوة.'},
     {t:'musicStop'},
     {t:'ambientStop'},
     {t:'fx', name:'heartbeat'},
@@ -32,10 +32,10 @@ SCENES.scene04 = {
     {t:'fx', name:'shake'},
     {t:'say', who:'ghurab', pose:'roar', expr:'angry', at:'center', text:'أين هم؟'},
     {t:'fx', name:'focus'},
-    {t:'narr', text:'خطوط سوداء تنبض على وجوه القرويين، وتشير جميعًا إلى الظلام.'},
-    {t:'narr', text:'الوحوش تتجاهل الهاربين، وتهدم البيوت الغربية فقط. كأن لديها قائمة.'},
+    {t:'narr', text:'خطوط سوداء تنبض على وجوه القرويين. كلها تشير إلى الظلام، وإلى الجهة نفسها.'},
+    {t:'narr', text:'الوحوش تتجاهل الهاربين، وتهدم البيوت الغربية فقط. بيتًا بعد بيت. كأن لديها قائمة.'},
     {t:'say', who:'malik', pose:'stand', expr:'surprised', at:'right2', text:'«هم»…؟'},
-    {t:'say', who:'lina', pose:'aim', expr:'worried', at:'right', text:'أكثر من ثلاثة. احموا ظهوركم.'},
+    {t:'say', who:'lina', pose:'aim', expr:'worried', at:'right', text:'أكثر من ثلاثة. الغابة كلها تتحرك. احموا ظهوركم.'},
     {t:'fx', name:'vignette'},
     {t:'wait', ms:900}
   ]
