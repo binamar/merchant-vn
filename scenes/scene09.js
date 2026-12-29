@@ -10,14 +10,14 @@ SCENES.scene09 = {
   next:'scene10',
   script:[
     {t:'fx', name:'fade-in'},
-    {t:'narr', text:'في النهار تبدو الساحة أصغر. الملك جاء بدرعه الكامل وحرسٍ يعرفون أسماء بعضهم.'},
+    {t:'narr', text:'في النهار تبدو الساحة أصغر. الملك جاء بدرعه الكامل، وخلفه حرسٌ يعرفون أسماء بعضهم. لا شيء يتحرك إلا الرايات. حتى الطيور غابت عن السطوح.'},
     {t:'show', who:'king', pose:'stand', at:'center', size:3, expr:'smile'},
-    {t:'say', who:'king', pose:'stand', expr:'smile', at:'center', text:'اقتلوا هذه، احرقوا القبو والبهائم. سأدفع ضعف أجرك يا تاجر الغروب.'},
+    {t:'say', who:'king', pose:'stand', expr:'smile', at:'center', text:'اقتلوا هذه، واحرقوا القبو والبهائم. ثم سأدفع لك ضعف أجرك، يا تاجر الغروب… يا تاجرنا الرخيص.'},
     {t:'show', who:'ghurab', pose:'stand', at:'farleft', size:4, expr:'angry'},
     {t:'say', who:'ghurab', pose:'roar', expr:'angry', at:'farleft', text:'أين صغارنا؟ يا تاجر الغروب.'},
     {t:'show', who:'lina', pose:'stand', at:'right', size:2, expr:'worried'},
-    {t:'say', who:'lina', pose:'stand', expr:'worried', at:'right', text:'أيًا كان قرارك سنتحمله… كان قرارك منذ دخلت البوابة.'},
-    {t:'say', who:'malik', pose:'think', expr:'neutral', at:'left', text:'(خمس أدلة. وكل واحد منها سلاح. والسؤال: أيّها يشتري أكبر عدد من الأرواح.)'},
+    {t:'say', who:'lina', pose:'stand', expr:'worried', at:'right', text:'أيًا كان قرارك، سنتحمّله… كان قرارك منذ عبرتَ البوابة. لكن قرّر قبل أن ينفد النهار.'},
+    {t:'say', who:'malik', pose:'think', expr:'neutral', at:'left', text:'(خمس أدلة. كل واحد منها سلاح. والسؤال: أيّها يحفظ أكبر عدد من الأرواح.)'},
     {t:'choice', options:[
       {text:'سلّم الملك', tag:'النهاية 1', set:{end:'1'}},
       {text:'سلّم إدريس', tag:'النهاية 2', set:{end:'2'}},
