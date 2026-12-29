@@ -349,5 +349,5 @@ const Store = {
 const DEFAULT_SETTINGS = {
   music:true, musicVol:0.7, sfx:true, sfxVol:0.8,
   textSpeed:1.0, fxSpeed:1.0, motion:true, visualText:true,
-  auto:false, fontSize:1.0
+  auto:false, fontSize:1.0, theme:'warm'
 };
