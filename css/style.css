@@ -629,7 +629,7 @@ h4.ov-title::before{width:7px;height:7px;background:var(--gold-deep)}
 
 .ov-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  min-height:54px;padding:8px 14px;margin-bottom:8px;
+  min-height:50px;padding:5px 14px;margin-bottom:7px;
   border-radius:14px;background:rgba(120,84,52,.08);border:1px solid rgba(120,84,52,.22);
   font-size:.88rem;line-height:1.5;color:var(--paper-ink);
 }
@@ -667,6 +667,8 @@ input[type=range]::-moz-range-thumb{
 .tbtn.active{background:linear-gradient(180deg,#ee6379,#c93a55);color:#fff8ee;border-color:transparent}
 .tbtn.on{background:linear-gradient(180deg,#f7dc8c,#e9bf62);color:#3b2528;border-color:transparent}
 .tbtn:disabled{opacity:.36;pointer-events:none}
+.theme-seg{gap:6px}
+.theme-seg .tbtn{padding:0 11px;min-height:38px;font-size:.78rem}
 .tbtn:focus-visible{outline:2px solid #9c3b2c;outline-offset:2px}
 
 .overlay-box .btn{

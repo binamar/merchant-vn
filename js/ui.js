@@ -24,6 +24,43 @@ const hexRgb=(hex)=>{
 };
 const GOLD_RGB='240,207,142';
 
+/* ---------------- الثيمات: «دفتر دافئ» (افتراضي) + «ليل فحمي» + «ليل كحلي» ----------------
+   الثيم يبدّل متغيّرات الألوان فقط؛ البنية والخطوط والزخارف ثابتة.
+   لكل ثيم لوحة accent أعمق/أكثر تشبّعًا للشخصيات (بلا وردي باستيل). */
+const THEMES={
+  warm:{label:'دافئ', full:'دفتر دافئ', color:'#1c1218', gold:'240,207,142', accents:null},
+  charcoal:{label:'فحمي', full:'ليل فحمي', color:'#0b0e10', gold:'201,164,90', accents:{
+    malik:'#d9a441', rami:'#4f9fe0', lina:'#5fb877', sami:'#9b7be0', ghurab:'#d1604f',
+    monster1:'#b0605c', monster2:'#b0605c', monster3:'#b0605c', king:'#e6b84a',
+    idris:'#c9a86a', haroun:'#8fa6bd', nurse:'#a98fc9', guard:'#93a7b8', narrator:'#b0a38a'}},
+  navy:{label:'كحلي', full:'ليل كحلي', color:'#080f1c', gold:'201,164,90', accents:{
+    malik:'#e0b04a', rami:'#5aa8e8', lina:'#5cbf8a', sami:'#a487e6', ghurab:'#d2685a',
+    monster1:'#b46868', monster2:'#b46868', monster3:'#b46868', king:'#f0c255',
+    idris:'#cfb07a', haroun:'#93b0cc', nurse:'#b39ad4', guard:'#9ab4c8', narrator:'#b5a98f'}}
+};
+const THEME_ORDER=['warm','charcoal','navy'];
+function currentTheme(){
+  try{ const t=Store.meta&&Store.meta.settings&&Store.meta.settings.theme; return THEMES[t]?t:'warm'; }catch(e){ return 'warm'; }
+}
+function themeAccent(who){
+  const th=THEMES[currentTheme()];
+  const ch=(typeof CHARS!=='undefined')&&CHARS[who];
+  const base=ch&&ch.color?ch.color:'#f0cf8e';
+  return (th.accents&&th.accents[who])||base;
+}
+function applyAccent(who){
+  const dlg=$('#dlg'); if(!dlg) return;
+  if(who){ const ac=themeAccent(who); dlg.style.setProperty('--accent', ac); dlg.style.setProperty('--accent-rgb', hexRgb(ac)); }
+  else { dlg.style.setProperty('--accent', 'var(--gold)'); dlg.style.setProperty('--accent-rgb', THEMES[currentTheme()].gold); }
+}
+function applyTheme(name){
+  const t=THEMES[name]?name:'warm';
+  document.documentElement.setAttribute('data-theme', t);
+  const mc=document.querySelector('meta[name="theme-color"]'); if(mc) mc.setAttribute('content', THEMES[t].color);
+  const dlg=$('#dlg');
+  if(dlg){ if(dlg.classList.contains('narr')) applyAccent(null); else if(typeof UI!=='undefined' && UI.currentWho) applyAccent(UI.currentWho); }
+}
+
 /* ---------------- نغمات واجهة خفيفة (Web Audio — بلا ملفات إضافية) ---------------- */
 const Cues={
   ctx:null,
@@ -266,9 +303,7 @@ function renderSay(instr){
   nameEl.style.color = '';
   const dlg=$('#dlg');
   dlg.classList.remove('narr');
-  const ac=ch&&ch.color? ch.color : '#f0cf8e';
-  dlg.style.setProperty('--accent', ac);
-  dlg.style.setProperty('--accent-rgb', hexRgb(ac));
+  applyAccent(who);
   txt.classList.remove('narration');
   dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
   const expr=instr.expr||'neutral';
@@ -284,8 +319,7 @@ function renderSay(instr){
 function renderNarr(instr){
   const dlg=$('#dlg');
   $('#dlg-name').textContent='';
-  dlg.style.setProperty('--accent', 'var(--gold)');
-  dlg.style.setProperty('--accent-rgb', GOLD_RGB);
+  applyAccent(null);
   dlg.classList.add('narr');
   $('#dlg-text').classList.add('narration');
   dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
@@ -350,7 +384,7 @@ function onInstr(instr){
   const r=UI.runner;
   switch(instr.k){
     case 'sceneStart': {
-      const d=$('#dlg'); d.style.setProperty('--accent','var(--gold)'); d.style.setProperty('--accent-rgb',GOLD_RGB);
+      const d=$('#dlg'); applyAccent(null);
       d.classList.remove('enter'); void d.offsetWidth; d.classList.add('enter');
       const stEl=$('#scene-title'); stEl.textContent=instr.title||'';
       stEl.classList.remove('flash'); void stEl.offsetWidth; stEl.classList.add('flash');
@@ -633,9 +667,31 @@ function openSettings(){
   mb.id='set-moon';
   moon.appendChild(mb);
   box.appendChild(moon);
+  // المظهر: ثلاثة أزرار قصيرة داخل صف واحد
+  const themeSeg=el('div','ov-inline theme-seg');
+  themeSeg.setAttribute('role','group'); themeSeg.setAttribute('aria-label','مظهر الواجهة');
+  const themeBtns={};
+  THEME_ORDER.forEach(key=>{
+    const th=THEMES[key];
+    const b=el('button','tbtn', th.label);
+    b.type='button'; b.dataset.theme=key; b.title=th.full; b.setAttribute('aria-label', th.full);
+    b.setAttribute('aria-pressed', s.theme===key?'true':'false');
+    if(s.theme===key) b.classList.add('active');
+    b.onclick=()=>{
+      if(s.theme===key) return;
+      s.theme=key; apply(); Cues.play('tap');
+      THEME_ORDER.forEach(k=>{ const x=themeBtns[k];
+        x.classList.toggle('active', k===key);
+        x.setAttribute('aria-pressed', k===key?'true':'false');
+      });
+    };
+    themeBtns[key]=b; themeSeg.appendChild(b);
+  });
+  addRow('المظهر', themeSeg);
   const apply=()=>{
     Store.meta.settings=s; Store.saveMeta();
     Sound.applySettings();
+    applyTheme(s.theme);
     document.body.classList.toggle('no-motion', !s.motion);
     $('#dlg-text').style.fontSize=(1.125*s.fontSize)+'rem';
     syncUIState();
@@ -824,6 +880,7 @@ function boot(){
   bind();
   setupSecrets();
   setupPause();
+  applyTheme(Store.meta.settings.theme);
   document.body.classList.toggle('no-motion', !Store.meta.settings.motion);
   $('#dlg-text').style.fontSize=(1.125*Store.meta.settings.fontSize)+'rem';
   syncUIState();

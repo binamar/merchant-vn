@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="warm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -13,6 +13,10 @@
 <link rel="preload" href="fonts/reem-kufi-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/naskh-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>/* تطبيق المظهر المحفوظ قبل أول رسم (بلا وميض) */
+(function(){try{var m=JSON.parse(localStorage.getItem("mv_meta")||"{}");var t=m&&m.settings&&m.settings.theme;
+if(t==="charcoal"||t==="navy"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
 </head>
 <body>
 <div id="app">
@@ -113,8 +117,8 @@
     <!-- الشريط العلوي بملمس ورقة ممزّقة -->
     <header id="topbar">
       <svg class="strip" viewBox="0 0 360 64" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0 H360 V44 L346 51 L333 43 L318 53 L304 46 L289 54 L276 45 L260 52 L244 44 L228 53 L214 47 L198 56 L184 46 L168 52 L152 43 L138 52 L122 46 L108 55 L92 45 L78 53 L64 46 L50 54 L36 44 L20 52 L8 45 L0 50 Z" fill="#2b1a23"/>
-        <path d="M0 50 L8 45 L20 52 L36 44 L50 54 L64 46 L78 53 L92 45 L108 55 L122 46 L138 52 L152 43 L168 52 L184 46 L198 56 L214 47 L228 53 L244 44 L260 52 L276 45 L289 54 L304 46 L318 53 L333 43 L346 51 L360 44" fill="none" stroke="rgba(240,207,142,.55)" stroke-width="1.1"/>
+        <path class="strip-bg" d="M0 0 H360 V44 L346 51 L333 43 L318 53 L304 46 L289 54 L276 45 L260 52 L244 44 L228 53 L214 47 L198 56 L184 46 L168 52 L152 43 L138 52 L122 46 L108 55 L92 45 L78 53 L64 46 L50 54 L36 44 L20 52 L8 45 L0 50 Z" fill="#2b1a23"/>
+        <path class="strip-edge" d="M0 50 L8 45 L20 52 L36 44 L50 54 L64 46 L78 53 L92 45 L108 55 L122 46 L138 52 L152 43 L168 52 L184 46 L198 56 L214 47 L228 53 L244 44 L260 52 L276 45 L289 54 L304 46 L318 53 L333 43 L346 51 L360 44" fill="none" stroke="rgba(240,207,142,.55)" stroke-width="1.1"/>
       </svg>
       <button class="hex-btn rose" id="btn-menu" type="button" aria-label="القائمة">
         <span>القائمة</span>
