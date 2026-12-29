@@ -67,19 +67,24 @@ const Sound = {
     if(!name){ this.stopMusic(); return; }
     const m='music/'+name+'.wav', t='music/'+name+'_tension.wav';
     if(this.music.dataset.cur!==m){
+      this.music.dataset.cur=m;
       this.music.src=m; this.tension.src=t;
       this.music.play().catch(()=>{});
       this.tension.play().catch(()=>{});
+    } else if(this.music.paused && !document.hidden){
+      this.music.play().catch(()=>{}); this.tension.play().catch(()=>{});
     }
     this.applySettings();
   },
   setTension(v){ this._t=v; const s=Store.meta.settings||DEFAULT_SETTINGS;
     this.tension.volume = s.music? s.musicVol*v : 0; },
-  stopMusic(){ try{this.music.pause(); this.tension.pause();}catch(e){} this.music.dataset.cur=''; },
+  stopMusic(){ try{this.music.pause(); this.tension.pause();}catch(e){} this.music.dataset.cur=''; this._t=0; },
   playAmbient(name){
-    if(!name){ try{this.ambient.pause();}catch(e){} return; }
+    if(!name){ try{this.ambient.pause();}catch(e){} this.ambient.dataset.cur=''; return; }
     const p='sfx/'+name+'.wav';
-    if(this.ambient.dataset.cur!==p){ this.ambient.src=p; this.ambient.play().catch(()=>{}); }
+    if(this.ambient.dataset.cur!==p){ this.ambient.dataset.cur=p; this.ambient.src=p; this.ambient.play().catch(()=>{}); }
+    else if(this.ambient.paused && !document.hidden){ this.ambient.play().catch(()=>{}); }
+    this.applySettings();
   },
   sfx(name){
     const s=Store.meta.settings||DEFAULT_SETTINGS;
@@ -211,7 +216,12 @@ function renderSay(instr){
   const ch=CHARS[who];
   const nameEl=$('#dlg-name'), txt=$('#dlg-text'), port=$('#portrait'), pimg=$('#portrait-img');
   nameEl.textContent = ch? (NAMES[who]!==undefined?NAMES[who]:ch.name) : '';
-  nameEl.style.color = ch?ch.color:'';
+  nameEl.style.color = '';
+  const dlg=$('#dlg');
+  dlg.classList.remove('narr');
+  dlg.style.setProperty('--accent', ch&&ch.color? ch.color : 'var(--gold)');
+  txt.classList.remove('narration');
+  dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
   const expr=instr.expr||'neutral';
   const p=IMG.char(who,expr);
   const loaded = Assets.has(p)?Assets.get(p):null;
@@ -223,7 +233,11 @@ function renderSay(instr){
   typeText(instr.text);
 }
 function renderNarr(instr){
+  const dlg=$('#dlg');
   $('#dlg-name').textContent='';
+  dlg.classList.add('narr');
+  $('#dlg-text').classList.add('narration');
+  dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
   $('#portrait').classList.add('empty');
   $$('.sprite').forEach(d=>d.classList.remove('speaking'));
   typeText(instr.text);
@@ -260,11 +274,15 @@ function skipType(){ if(UI.typing){ finishType(); return true; } return false; }
 
 /* ---------------- الخيارات ---------------- */
 function renderChoice(instr){
-  const box=$('#choices'); box.innerHTML=''; box.classList.remove('hidden');
+  const box=$('#choices'); box.innerHTML=''; box.dataset.locked=''; box.classList.remove('hidden');
   instr.options.forEach((o,i)=>{
     const b=el('button','choice-btn'+(o.hidden?' hidden-choice':''));
     b.innerHTML = o.text + (o.tag?'<span class="clue-tag">'+o.tag+'</span>':'');
-    b.onclick=(e)=>{ e.stopPropagation(); box.classList.add('hidden'); UI.runner.choose(i); };
+    b.onclick=(e)=>{ e.stopPropagation();
+      if(box.dataset.locked) return;
+      box.dataset.locked='1'; Sound.sfx('click'); b.classList.add('choosing');
+      setTimeout(()=>{ if(box.dataset.locked!=='1') return; box.dataset.locked=''; box.classList.add('hidden'); UI.runner.choose(i); }, 170);
+    };
     box.appendChild(b);
   });
 }
@@ -401,12 +419,16 @@ function startGame(fresh){
 
 /* ---------------- الحفظ والتحميل ---------------- */
 function doAutosave(){
-  if(!UI.runner.sceneId) return;
+  if(!UI.runner || !UI.runner.sceneId) return;
+  if($('#screen-game').classList.contains('hidden')) return;
+  if(!Store.load || !UI.runner.s) return;
   const data=Store.saveData(UI.runner,'auto',UI.runner.s.sceneTitle);
   Store.save('auto', data);
 }
 function loadFromData(data){
   if(!data) return false;
+  stopSkip(); closeOverlay();
+  clearInterval(UI.typeTimer); UI.typing=false;
   UI.runner.s=data.s||freshState();
   UI.runner.stage=data.stage||UI.runner.freshStage();
   UI.runner.sceneId=data.sceneId;
@@ -640,7 +662,7 @@ function setupPause(){
   const handler=()=>{
     const hidden=document.hidden||document.webkitHidden;
     document.body.classList.toggle('paused', hidden);
-    if(hidden){ Sound.pauseAll(); }
+    if(hidden){ doAutosave(); Sound.pauseAll(); }
     else{
       const s=Store.meta.settings||DEFAULT_SETTINGS;
       if(s.music && !$('#screen-menu').classList.contains('hidden')) Sound.playMusic('menu',0);
@@ -648,7 +670,7 @@ function setupPause(){
     }
   };
   document.addEventListener('visibilitychange',handler);
-  window.addEventListener('pagehide',()=>Sound.pauseAll());
+  window.addEventListener('pagehide',()=>{ doAutosave(); Sound.pauseAll(); });
   window.addEventListener('pageshow',handler);
   window.addEventListener('blur',()=>{ document.body.classList.add('paused'); Sound.pauseAll(); });
   window.addEventListener('focus',handler);
@@ -691,13 +713,6 @@ function bind(){
   // منع النقر على الشريط العلوي من المرور إلى المسرح
   $('#topbar').addEventListener('pointerdown',(e)=>{ e.stopPropagation(); });
 
-  document.addEventListener('keydown',(e)=>{
-    if(e.key===' '||e.key==='Enter'){
-      if(!$('#overlay').classList.contains('hidden')){ closeOverlay(); return; }
-      if(UI.typing) skipType();
-      else if(UI.runner && UI.runner.waiting==='advance') UI.runner.advance();
-    }
-  });
 }
 
 /* ---------------- تشغيل ---------------- */
