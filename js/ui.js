@@ -205,6 +205,7 @@ function runFx(name, opt){
   const s=Store.meta.settings||DEFAULT_SETTINGS;
   const speed = s.fxSpeed||1;
   const dur = (d)=> d/speed;
+  if(window.Fx) Fx.onFx(name);
   const stage=$('#stage'), fx=$('#fx'), top=$('#fx-top');
   const addClass=(elm,cls,d)=>{
     elm.classList.remove(cls); void elm.offsetWidth;
@@ -314,6 +315,7 @@ function renderSay(instr){
   // تمييز المتحدث
   $$('.sprite').forEach(d=>d.classList.toggle('speaking', d.dataset.who===who));
   $$('.sprite').forEach(d=>d.classList.toggle('dim', who && d.dataset.who!==who));
+  if(window.Fx) Fx.onSay(who);
   typeText(instr.text);
 }
 function renderNarr(instr){
@@ -325,6 +327,7 @@ function renderNarr(instr){
   dlg.classList.remove('say-pop'); void dlg.offsetWidth; dlg.classList.add('say-pop');
   $('#portrait').classList.add('empty');
   $$('.sprite').forEach(d=>d.classList.remove('speaking'));
+  if(window.Fx) Fx.onNarr();
   typeText(instr.text);
 }
 
@@ -389,6 +392,7 @@ function onInstr(instr){
       const stEl=$('#scene-title'); stEl.textContent=instr.title||'';
       stEl.classList.remove('flash'); void stEl.offsetWidth; stEl.classList.add('flash');
       renderStage({bg:instr.bg,filter:instr.filter,sprites:{}});
+      if(window.Fx) Fx.onSceneStart(instr.id);
       Sound.playMusic(instr.music, 0);
       if(instr.ambient) Sound.playAmbient(instr.ambient);
       break; }
@@ -418,7 +422,7 @@ function onInstr(instr){
       const st=UI.runner.stage.sprites[instr.who]; if(st) st.visible=false;
       const d=$('.sprite[data-who="'+instr.who+'"]'); if(d) d.remove();
       break; }
-    case 'music': Sound.playMusic(instr.name, instr.tension||0); break;
+    case 'music': Sound.playMusic(instr.name, instr.tension||0); if(window.Fx) Fx.onTension(instr.tension||0); break;
     case 'musicStop': Sound.stopMusic(); break;
     case 'tension': Sound.setTension(instr.level||0); break;
     case 'ambient': Sound.playAmbient(instr.name); break;
@@ -433,8 +437,8 @@ function onInstr(instr){
     case 'say': renderSay(instr); break;
     case 'narr': renderNarr(instr); break;
     case 'choice': renderChoice(instr); break;
-    case 'clue': showToast('دليل جديد — '+instr.n, instr.d+' ('+instr.count+'/5)'); Sound.sfx('clue'); break;
-    case 'secret': showToast('سرّ مكتشف', instr.n); Sound.sfx('secret'); break;
+    case 'clue': if(window.Fx) Fx.reveal('clue', instr); else showToast('دليل جديد — '+instr.n, instr.d+' ('+instr.count+'/5)'); Sound.sfx('clue'); break;
+    case 'secret': if(window.Fx) Fx.reveal('secret', instr); else showToast('سرّ مكتشف', instr.n); Sound.sfx('secret'); break;
     case 'endingUnlocked': Store.meta.endings[instr.n]=true; Store.saveMeta(); break;
     case 'title': $('#scene-title').textContent=instr.text; break;
     case 'sceneEnd': onSceneEnd(); break;
@@ -483,6 +487,7 @@ function onEnding(n){
   st.innerHTML='<span>الأدلة: <b>'+clues.length+'/5</b></span>'
              + '<span>الأسرار: <b>'+Object.keys(Store.meta.secrets).length+'/3</b></span>';
   show('#screen-ending'); hide('#screen-game');
+  if(window.Fx) Fx.onEnding();
   Sound.stopMusic();
   Sound.playMusic('ending', 0);
 }
